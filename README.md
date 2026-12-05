@@ -1,1 +1,144 @@
-# test-management-platform
+# Test Management Platform (TMP)
+
+A web application for managing the whole software testing cycle in one place: organise test cases, run them, record results, track defects and see progress on a dashboard.
+
+> **Status: planning.** The design is complete and implementation starts at Milestone 0. Sections marked *(planned)* describe the target and will be finalised as each milestone lands. See the [roadmap](docs/roadmap.md).
+
+<!-- TODO after the first CI run: add the CI badge, for example
+[![CI](https://github.com/<user>/test-management-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/<user>/test-management-platform/actions) -->
+
+**Live demo:** *[TODO: link after Milestone 8]* · **API docs:** *[TODO: `/api/docs` on the demo]* · **Demo video:** *[TODO]*
+
+## Why TMP
+
+Test cases, results and bugs often live in spreadsheets, chat messages and separate trackers. TMP keeps them together and makes one promise:
+
+**Every result is traceable to the exact test case content that was executed, and history is never rewritten.**
+
+## Features (MVP)
+
+- **Projects and roles:** project membership with three roles (Admin, QA, Developer), enforced by the backend.
+- **Test suites and cases:** hierarchical suites, ordered test steps, search, filter and sort.
+- **Immutable versioning:** editing a test case creates a new version; earlier results keep pointing at what was actually run.
+- **Test runs:** select cases, assign testers, record Passed, Failed or Blocked, retest without losing the earlier result.
+- **Defect tracking:** defects linked to failed results, a defined status workflow, assignment, comments and full history.
+- **Dashboard and run reports:** pass rate, execution coverage, open defects by severity, with documented metric definitions.
+
+Planned for later releases: evidence attachments, CSV export, audit log, notifications and AI-assisted test case generation. See [requirements](docs/requirements.md#1-product-overview-and-scope).
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS, TanStack Query, React Hook Form |
+| Backend | Node.js, Express, TypeScript |
+| Database | PostgreSQL, Prisma |
+| Validation | Zod (shared between frontend and backend) |
+| Auth | JWT access token, rotating refresh token, Argon2id |
+| Testing | Vitest, Supertest, React Testing Library, Playwright |
+| DevOps | Docker, GitHub Actions |
+
+Full decisions and reasons: [architecture](docs/architecture.md#1-decisions-baseline).
+
+## Architecture at a glance
+
+```text
+Browser ──HTTPS──> Container (Express: /api/v1 + static React app) ──> PostgreSQL
+
+Backend request flow:
+authenticate → project membership → permission check → validation → controller → service → Prisma
+```
+
+- **Modular monolith** with modules for auth, users, projects, suites, test cases, runs, results, defects and dashboard.
+- **Monorepo** with npm workspaces and a shared package for schemas, enums and permissions.
+- **Same-origin deployment:** one container serves the API and the built frontend, so there is no CORS and the refresh cookie works.
+
+Details: [architecture](docs/architecture.md) and [database design](docs/database-design.md).
+
+## Key engineering decisions
+
+- Test case content is versioned, and each run case pins the version it executed.
+- Results are append-only, enforced in the service layer and by database triggers.
+- Defect status changes follow an explicit transition table, with a guard against simultaneous changes.
+- Every project query is scoped by project, and non-members receive 404, which prevents cross-project access.
+- Authorization is defined once in a shared permission map and verified by a matrix-driven test suite.
+- The pass rate is Passed ÷ (Passed + Failed); Blocked is reported separately. See the [metric definitions](docs/requirements.md#34-metrics-definitions).
+
+The full decision log is at the end of [architecture](docs/architecture.md#11-decision-log).
+
+## Getting started *(planned)*
+
+The exact commands will be confirmed in Milestone 0. The target setup is under 10 minutes from a clean clone.
+
+**Prerequisites:** current Node.js LTS (see `.nvmrc`), Docker, Git.
+
+```bash
+git clone https://github.com/<user>/test-management-platform.git
+cd test-management-platform
+cp .env.example .env            # then set JWT_ACCESS_SECRET and admin credentials
+npm install
+docker compose up -d            # local PostgreSQL
+npm run db:migrate              # apply migrations
+npm run db:seed                 # admin user and demo data
+npm run dev                     # frontend and backend
+```
+
+Configuration variables are listed in [architecture](docs/architecture.md#103-configuration).
+
+### Demo accounts *(planned)*
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | *[TODO]* | *[TODO]* |
+| QA | *[TODO]* | *[TODO]* |
+| Developer | *[TODO]* | *[TODO]* |
+
+The demo accounts and sample project exist only in demo and development data. Never seed them in a real deployment.
+
+## Testing *(planned)*
+
+```bash
+npm run test            # unit and integration tests
+npm run test:e2e        # Playwright end-to-end tests
+npm run lint
+npm run typecheck
+```
+
+Integration tests run against a real PostgreSQL database. The test strategy and must-have scenarios are in [architecture](docs/architecture.md#8-testing-strategy). CI runs lint, type checks, tests, build and a dependency audit on every push.
+
+## Project structure
+
+```text
+test-management-platform/
+├── apps/
+│   ├── backend/       Express API, Prisma schema and migrations
+│   └── frontend/      React application
+├── packages/shared/   Zod schemas, enums, permission map
+├── e2e/               Playwright tests
+├── docs/              Project documentation
+└── .github/workflows/ CI and deployment
+```
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [Requirements](docs/requirements.md) | Scope, roles and permissions, domain rules, functional requirements |
+| [Architecture](docs/architecture.md) | Technology decisions, structure, authentication, API conventions, security, testing, deployment, decision log |
+| [Database design](docs/database-design.md) | Relationships, Prisma schema, integrity rules, transactions, seed data |
+| [Roadmap](docs/roadmap.md) | Milestones, definition of done, working agreement |
+
+The API reference is generated from the code and served at `/api/docs`.
+
+## Known limitations
+
+- No password reset or email verification yet (planned for v1.1).
+- Rate limiting is in-memory, so it assumes a single running instance.
+- Registering with an existing email reveals that the email exists; this is mitigated by rate limiting.
+- The hosted demo may sleep when idle and take a short time to wake up, and its data may be reset on a schedule *(confirm after deployment)*.
+
+## Contributing and license
+
+This is a personal portfolio project. Issues and suggestions are welcome.
+
+License: *[TODO: choose one, for example MIT]*
