@@ -445,5 +445,8 @@ Pick in Milestone 8 and re-check current free-tier terms then, because they chan
 | Refresh token lifetime       | 7 days                                                  | Shorter or longer                                    |
 | Repository layer             | Optional, only for complex queries                      | One repository per module                            |
 | API documentation            | Generated OpenAPI from Zod schemas                      | Hand-written endpoint list                           |
+| Tailwind setup               | Tailwind v4 with `@theme` design tokens in `index.css`  | Tailwind v3 with `tailwind.config.js`                |
+| Fonts                        | Self-hosted via Fontsource (CSP stays self-only)        | Google Fonts                                         |
+| Visual style                 | Cool slate and teal; status colours and left stripe     | Default cream and terracotta or dark themes          |
 
 Update this table whenever a decision changes, with the reason.
