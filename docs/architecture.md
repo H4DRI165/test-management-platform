@@ -449,5 +449,6 @@ Pick in Milestone 8 and re-check current free-tier terms then, because they chan
 | Fonts                        | Self-hosted via Fontsource (CSP stays self-only)                                                          | Google Fonts                                                           |
 | Visual style                 | Cool slate and teal; status colours and left stripe                                                       | Default cream and terracotta or dark themes                            |
 | Audit findings in Prisma CLI | Override `deepmerge-ts` 8.0.0 and `effect` 3.22.1 (dev tooling only); Prisma 7 upgrade is a separate task | `npm audit fix --force` (jumps to Prisma 7); relax CI to critical only |
+| Request ID                   | Generated inside pino-http, never trusted from the client                                                 | Separate request-id middleware file                                    |
 
 Update this table whenever a decision changes, with the reason.

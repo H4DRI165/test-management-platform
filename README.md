@@ -2,7 +2,7 @@
 
 A web application for managing the whole software testing cycle in one place: organise test cases, run them, record results, track defects and see progress on a dashboard.
 
-> **Status: planning.** The design is complete and implementation starts at Milestone 0. Sections marked _(planned)_ describe the target and will be finalised as each milestone lands. See the [roadmap](docs/roadmap.md).
+> **Status: in development.** Milestone 0 (foundation) is complete: the monorepo, shared package, API skeleton with health endpoints, database schema, frontend shell and CI are in place. Features land milestone by milestone, and sections marked _(planned)_ describe the target. See the [roadmap](docs/roadmap.md).
 
 <!-- TODO after the first CI run: add the CI badge, for example
 [![CI](https://github.com/<user>/test-management-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/<user>/test-management-platform/actions) -->
@@ -66,22 +66,36 @@ Details: [architecture](docs/architecture.md) and [database design](docs/databas
 
 The full decision log is at the end of [architecture](docs/architecture.md#11-decision-log).
 
-## Getting started _(planned)_
+## Getting started
 
-The exact commands will be confirmed in Milestone 0. The target setup is under 10 minutes from a clean clone.
+The target is under 10 minutes from a clean clone.
 
-**Prerequisites:** current Node.js LTS (see `.nvmrc`), Docker, Git.
+**Prerequisites:** Node.js 22 (see `.nvmrc`), Docker, Git.
 
 ```bash
 git clone https://github.com/<user>/test-management-platform.git
 cd test-management-platform
-cp .env.example .env            # then set JWT_ACCESS_SECRET and admin credentials
-npm install
-docker compose up -d            # local PostgreSQL
-npm run db:migrate              # apply migrations
-npm run db:seed                 # admin user and demo data
-npm run dev                     # frontend and backend
+cp .env.example .env            # Windows PowerShell: Copy-Item .env.example .env
 ```
+
+Open `.env` and set `JWT_ACCESS_SECRET`. Generate a value with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+
+Then:
+
+```bash
+npm install
+docker compose up -d            # dev database (port 5434) and test database (port 5433)
+npm run db:migrate              # apply migrations
+npm run dev                     # API on :3000, web app on :5173
+```
+
+Open http://localhost:5173. The Connection panel should show the API and the database as **Connected**.
+
+`npm run db:seed` is a placeholder until Milestone 1, when it will create the admin user (it will need `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`).
 
 Configuration variables are listed in [architecture](docs/architecture.md#103-configuration).
 
