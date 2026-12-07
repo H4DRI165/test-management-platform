@@ -18,6 +18,7 @@
   "dependencies": {
     "@prisma/client": "6.19.3",
     "@tmp/shared": "*",
+    "argon2": "0.45.2",
     "cookie-parser": "1.4.7",
     "express": "5.3.0",
     "helmet": "8.3.0",
