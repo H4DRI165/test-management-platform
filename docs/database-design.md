@@ -25,23 +25,23 @@ User 1─* RefreshToken
 
 Planned for v1.1 and therefore not in the MVP schema: `Attachment` and `AuditLog`.
 
-| Entity | Responsibility |
-|---|---|
-| User | Account, system role, active flag |
-| RefreshToken | Hashed refresh tokens grouped in families for rotation and reuse detection |
-| Project | Software project; holds the counters for TC and BUG numbers |
-| ProjectMember | Membership and project role |
-| TestSuite | Tree of suites |
-| TestCase | Stable identity of a test case (number, suite, archived flag, current version) |
-| TestCaseVersion | Immutable content snapshot |
-| TestStep | Ordered steps belonging to a version |
-| TestRun | Execution session with status, environment and build |
-| TestRunCase | A case in a run, pinned to a version, with its current status |
-| TestResult | Append-only execution result |
-| Defect | Reported issue with status, severity and resolution |
-| DefectTestResult | Many-to-many link between defects and failed or blocked results |
-| DefectComment | Discussion on a defect |
-| DefectEvent | Append-only defect history |
+| Entity           | Responsibility                                                                 |
+| ---------------- | ------------------------------------------------------------------------------ |
+| User             | Account, system role, active flag                                              |
+| RefreshToken     | Hashed refresh tokens grouped in families for rotation and reuse detection     |
+| Project          | Software project; holds the counters for TC and BUG numbers                    |
+| ProjectMember    | Membership and project role                                                    |
+| TestSuite        | Tree of suites                                                                 |
+| TestCase         | Stable identity of a test case (number, suite, archived flag, current version) |
+| TestCaseVersion  | Immutable content snapshot                                                     |
+| TestStep         | Ordered steps belonging to a version                                           |
+| TestRun          | Execution session with status, environment and build                           |
+| TestRunCase      | A case in a run, pinned to a version, with its current status                  |
+| TestResult       | Append-only execution result                                                   |
+| Defect           | Reported issue with status, severity and resolution                            |
+| DefectTestResult | Many-to-many link between defects and failed or blocked results                |
+| DefectComment    | Discussion on a defect                                                         |
+| DefectEvent      | Append-only defect history                                                     |
 
 ## 2. Prisma schema (reference)
 
@@ -353,16 +353,16 @@ Referential integrity: foreign keys use Prisma’s default restrictive behaviour
 
 ## 4. Transactions
 
-| Operation | Steps in one transaction |
-|---|---|
-| Create test case | Increment `testCaseSeq`, insert case, version 1 and steps, set `currentVersionId` |
-| Edit test case | Verify `baseVersion`, insert version N+1 and steps, update `currentVersionId` |
-| Create run | Insert run; for each selected active case insert a run case pinned to its current version |
-| Record result | Check run not completed, insert result, update run case `currentStatus` and `lastExecutedAt`, set run to In Progress with `startedAt` if it was Planned |
-| Create defect | Increment `defectSeq`, insert defect, insert CREATED event, optional links |
-| Defect transition | Update where status equals expected status, insert event, set resolved or closed timestamps |
-| Refresh token rotation | Mark old token revoked and replaced, insert new token; on reuse revoke the family |
-| Remove member | Delete membership, clear their assignments, guard last admin |
+| Operation              | Steps in one transaction                                                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create test case       | Increment `testCaseSeq`, insert case, version 1 and steps, set `currentVersionId`                                                                       |
+| Edit test case         | Verify `baseVersion`, insert version N+1 and steps, update `currentVersionId`                                                                           |
+| Create run             | Insert run; for each selected active case insert a run case pinned to its current version                                                               |
+| Record result          | Check run not completed, insert result, update run case `currentStatus` and `lastExecutedAt`, set run to In Progress with `startedAt` if it was Planned |
+| Create defect          | Increment `defectSeq`, insert defect, insert CREATED event, optional links                                                                              |
+| Defect transition      | Update where status equals expected status, insert event, set resolved or closed timestamps                                                             |
+| Refresh token rotation | Mark old token revoked and replaced, insert new token; on reuse revoke the family                                                                       |
+| Remove member          | Delete membership, clear their assignments, guard last admin                                                                                            |
 
 Prisma’s `{ increment: 1 }` on the project counter is atomic and holds a row lock until the transaction ends, so two concurrent creators cannot receive the same number.
 

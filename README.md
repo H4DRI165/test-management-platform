@@ -2,12 +2,12 @@
 
 A web application for managing the whole software testing cycle in one place: organise test cases, run them, record results, track defects and see progress on a dashboard.
 
-> **Status: planning.** The design is complete and implementation starts at Milestone 0. Sections marked *(planned)* describe the target and will be finalised as each milestone lands. See the [roadmap](docs/roadmap.md).
+> **Status: planning.** The design is complete and implementation starts at Milestone 0. Sections marked _(planned)_ describe the target and will be finalised as each milestone lands. See the [roadmap](docs/roadmap.md).
 
 <!-- TODO after the first CI run: add the CI badge, for example
 [![CI](https://github.com/<user>/test-management-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/<user>/test-management-platform/actions) -->
 
-**Live demo:** *[TODO: link after Milestone 8]* · **API docs:** *[TODO: `/api/docs` on the demo]* · **Demo video:** *[TODO]*
+**Live demo:** _[TODO: link after Milestone 8]_ · **API docs:** _[TODO: `/api/docs` on the demo]_ · **Demo video:** _[TODO]_
 
 ## Why TMP
 
@@ -28,15 +28,15 @@ Planned for later releases: evidence attachments, CSV export, audit log, notific
 
 ## Tech stack
 
-| Layer | Technology |
-|---|---|
-| Frontend | React, TypeScript, Vite, Tailwind CSS, TanStack Query, React Hook Form |
-| Backend | Node.js, Express, TypeScript |
-| Database | PostgreSQL, Prisma |
-| Validation | Zod (shared between frontend and backend) |
-| Auth | JWT access token, rotating refresh token, Argon2id |
-| Testing | Vitest, Supertest, React Testing Library, Playwright |
-| DevOps | Docker, GitHub Actions |
+| Layer      | Technology                                                             |
+| ---------- | ---------------------------------------------------------------------- |
+| Frontend   | React, TypeScript, Vite, Tailwind CSS, TanStack Query, React Hook Form |
+| Backend    | Node.js, Express, TypeScript                                           |
+| Database   | PostgreSQL, Prisma                                                     |
+| Validation | Zod (shared between frontend and backend)                              |
+| Auth       | JWT access token, rotating refresh token, Argon2id                     |
+| Testing    | Vitest, Supertest, React Testing Library, Playwright                   |
+| DevOps     | Docker, GitHub Actions                                                 |
 
 Full decisions and reasons: [architecture](docs/architecture.md#1-decisions-baseline).
 
@@ -66,7 +66,7 @@ Details: [architecture](docs/architecture.md) and [database design](docs/databas
 
 The full decision log is at the end of [architecture](docs/architecture.md#11-decision-log).
 
-## Getting started *(planned)*
+## Getting started _(planned)_
 
 The exact commands will be confirmed in Milestone 0. The target setup is under 10 minutes from a clean clone.
 
@@ -85,17 +85,17 @@ npm run dev                     # frontend and backend
 
 Configuration variables are listed in [architecture](docs/architecture.md#103-configuration).
 
-### Demo accounts *(planned)*
+### Demo accounts _(planned)_
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | *[TODO]* | *[TODO]* |
-| QA | *[TODO]* | *[TODO]* |
-| Developer | *[TODO]* | *[TODO]* |
+| Role      | Email    | Password |
+| --------- | -------- | -------- |
+| Admin     | _[TODO]_ | _[TODO]_ |
+| QA        | _[TODO]_ | _[TODO]_ |
+| Developer | _[TODO]_ | _[TODO]_ |
 
 The demo accounts and sample project exist only in demo and development data. Never seed them in a real deployment.
 
-## Testing *(planned)*
+## Testing _(planned)_
 
 ```bash
 npm run test            # unit and integration tests
@@ -121,12 +121,12 @@ test-management-platform/
 
 ## Documentation
 
-| Document | What it covers |
-|---|---|
-| [Requirements](docs/requirements.md) | Scope, roles and permissions, domain rules, functional requirements |
-| [Architecture](docs/architecture.md) | Technology decisions, structure, authentication, API conventions, security, testing, deployment, decision log |
-| [Database design](docs/database-design.md) | Relationships, Prisma schema, integrity rules, transactions, seed data |
-| [Roadmap](docs/roadmap.md) | Milestones, definition of done, working agreement |
+| Document                                   | What it covers                                                                                                |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| [Requirements](docs/requirements.md)       | Scope, roles and permissions, domain rules, functional requirements                                           |
+| [Architecture](docs/architecture.md)       | Technology decisions, structure, authentication, API conventions, security, testing, deployment, decision log |
+| [Database design](docs/database-design.md) | Relationships, Prisma schema, integrity rules, transactions, seed data                                        |
+| [Roadmap](docs/roadmap.md)                 | Milestones, definition of done, working agreement                                                             |
 
 The API reference is generated from the code and served at `/api/docs`.
 
@@ -135,10 +135,10 @@ The API reference is generated from the code and served at `/api/docs`.
 - No password reset or email verification yet (planned for v1.1).
 - Rate limiting is in-memory, so it assumes a single running instance.
 - Registering with an existing email reveals that the email exists; this is mitigated by rate limiting.
-- The hosted demo may sleep when idle and take a short time to wake up, and its data may be reset on a schedule *(confirm after deployment)*.
+- The hosted demo may sleep when idle and take a short time to wake up, and its data may be reset on a schedule _(confirm after deployment)_.
 
 ## Contributing and license
 
 This is a personal portfolio project. Issues and suggestions are welcome.
 
-License: *[TODO: choose one, for example MIT]*
+License: _[TODO: choose one, for example MIT]_

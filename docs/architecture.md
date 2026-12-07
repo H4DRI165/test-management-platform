@@ -8,27 +8,27 @@ This document defines **how** TMP is built: technology decisions, structure, aut
 
 ## 1. Decisions baseline
 
-| Item | Decision |
-|---|---|
-| Architecture | Modular monolith, one deployable |
-| Repository | Monorepo using npm workspaces |
-| Runtime | Current Node.js LTS, pinned in `.nvmrc` and `engines` |
-| Frontend | React + TypeScript + Vite |
-| Routing, server state | React Router, TanStack Query |
-| Forms, validation | React Hook Form with the shared Zod schemas |
-| Styling | Tailwind CSS with accessible headless primitives (Radix or shadcn/ui) |
-| Backend | Express 5 + TypeScript |
-| Validation | Zod, defined once in `packages/shared` |
-| ORM, database | Prisma, PostgreSQL |
-| Authentication | JWT access token + opaque rotating refresh token |
-| Password hashing | Argon2id (`argon2` package) |
-| Logging | pino and pino-http (structured JSON, request ID) |
-| API docs | OpenAPI generated from the Zod schemas, served with Swagger UI |
-| Testing | Vitest, Supertest, React Testing Library, Playwright |
-| Code quality | ESLint (typescript-eslint), Prettier, strict TypeScript |
-| Containers | Docker (multi-stage build), docker-compose for local services |
-| CI/CD | GitHub Actions |
-| Release plan | MVP v1.0, then v1.1, then v2.0 |
+| Item                  | Decision                                                              |
+| --------------------- | --------------------------------------------------------------------- |
+| Architecture          | Modular monolith, one deployable                                      |
+| Repository            | Monorepo using npm workspaces                                         |
+| Runtime               | Current Node.js LTS, pinned in `.nvmrc` and `engines`                 |
+| Frontend              | React + TypeScript + Vite                                             |
+| Routing, server state | React Router, TanStack Query                                          |
+| Forms, validation     | React Hook Form with the shared Zod schemas                           |
+| Styling               | Tailwind CSS with accessible headless primitives (Radix or shadcn/ui) |
+| Backend               | Express 5 + TypeScript                                                |
+| Validation            | Zod, defined once in `packages/shared`                                |
+| ORM, database         | Prisma, PostgreSQL                                                    |
+| Authentication        | JWT access token + opaque rotating refresh token                      |
+| Password hashing      | Argon2id (`argon2` package)                                           |
+| Logging               | pino and pino-http (structured JSON, request ID)                      |
+| API docs              | OpenAPI generated from the Zod schemas, served with Swagger UI        |
+| Testing               | Vitest, Supertest, React Testing Library, Playwright                  |
+| Code quality          | ESLint (typescript-eslint), Prettier, strict TypeScript               |
+| Containers            | Docker (multi-stage build), docker-compose for local services         |
+| CI/CD                 | GitHub Actions                                                        |
+| Release plan          | MVP v1.0, then v1.1, then v2.0                                        |
 
 Pin exact dependency versions during Milestone 0 and upgrade deliberately. Do not assume the newest version of every package is compatible with the others.
 
@@ -72,14 +72,14 @@ The shared package is what makes ‘TypeScript across frontend and backend’ re
 
 ### 3.1 Layers and responsibilities
 
-| Layer | Responsibility |
-|---|---|
-| Routes | Declare endpoints and the middleware chain for each |
-| Middleware | Authentication, project context, permission check, validation, rate limiting, errors |
-| Controllers | Translate HTTP to a service call and the result to the response envelope. No business rules and no Prisma. |
-| Services | Business rules, state machines, transactions |
+| Layer        | Responsibility                                                                                                               |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Routes       | Declare endpoints and the middleware chain for each                                                                          |
+| Middleware   | Authentication, project context, permission check, validation, rate limiting, errors                                         |
+| Controllers  | Translate HTTP to a service call and the result to the response envelope. No business rules and no Prisma.                   |
+| Services     | Business rules, state machines, transactions                                                                                 |
 | Repositories | Optional. Add one only for complex or reused queries (dashboard, test case search). Otherwise services call Prisma directly. |
-| Schemas | Zod request and response schemas from `packages/shared` |
+| Schemas      | Zod request and response schemas from `packages/shared`                                                                      |
 
 **Middleware order:** request ID → pino-http → Helmet → CORS (development only) → rate limiters → JSON body parser (100 kb limit) → cookie parser → `/api/v1` routes → static SPA files → 404 → error handler.
 
@@ -161,36 +161,36 @@ frontend/src/
 
 **Pages**
 
-| Route | Page | Roles |
-|---|---|---|
-| /login, /register | Authentication | Public |
-| /projects | Project list and create | Authenticated |
-| /projects/:id | Dashboard | Members |
-| /projects/:id/cases | Suite tree, case list, case detail and editor, version history | Members (edit: ADMIN, QA) |
-| /projects/:id/runs | Run list, create run | Members (create: ADMIN, QA) |
-| /projects/:id/runs/:runId | Run execution view, record result, run report | Members (record: ADMIN, QA) |
-| /projects/:id/defects | Defect list and filters | Members |
-| /projects/:id/defects/:defectId | Defect detail, transitions, timeline, comments | Members |
-| /projects/:id/members | Member management | ADMIN |
-| /projects/:id/settings | Project settings, archive | ADMIN |
-| /admin/users | User management | System ADMIN |
-| /profile | Profile and password | Authenticated |
+| Route                           | Page                                                           | Roles                       |
+| ------------------------------- | -------------------------------------------------------------- | --------------------------- |
+| /login, /register               | Authentication                                                 | Public                      |
+| /projects                       | Project list and create                                        | Authenticated               |
+| /projects/:id                   | Dashboard                                                      | Members                     |
+| /projects/:id/cases             | Suite tree, case list, case detail and editor, version history | Members (edit: ADMIN, QA)   |
+| /projects/:id/runs              | Run list, create run                                           | Members (create: ADMIN, QA) |
+| /projects/:id/runs/:runId       | Run execution view, record result, run report                  | Members (record: ADMIN, QA) |
+| /projects/:id/defects           | Defect list and filters                                        | Members                     |
+| /projects/:id/defects/:defectId | Defect detail, transitions, timeline, comments                 | Members                     |
+| /projects/:id/members           | Member management                                              | ADMIN                       |
+| /projects/:id/settings          | Project settings, archive                                      | ADMIN                       |
+| /admin/users                    | User management                                                | System ADMIN                |
+| /profile                        | Profile and password                                           | Authenticated               |
 
 ## 5. Authentication design
 
-| Item | Design |
-|---|---|
-| Access token | JWT (HS256), 15 minutes, claims `sub`, `role` (system), `iat`, `exp`. Sent as a Bearer header, kept in memory. Secret is at least 32 random bytes from the environment. |
-| Refresh token | Random 256-bit opaque value, 7 days, delivered in an httpOnly, Secure, SameSite=Strict cookie scoped to the auth path. Only its SHA-256 hash is stored. |
-| Rotation | Each refresh issues a new token in the same family and marks the old one revoked and replaced. |
-| Reuse detection | Presenting a revoked token revokes the whole family and returns 401. |
-| Logout, password change, deactivation | Revoke the family or all of the user’s tokens. |
-| Hashing | Argon2id with at least the OWASP minimum parameters (19 MiB memory, 2 iterations, 1 lane), tuned to roughly 100–250 ms on the production host. |
-| Timing | When the email is unknown, still verify against a dummy hash so response time does not reveal valid emails. |
-| Rate limits | Login and register: 10 attempts per 15 minutes per IP and per email. Refresh: moderate limit. In-memory store is acceptable for one instance; document the limitation. |
-| Password policy | 10–128 characters; no composition rules; reject the most common passwords if a small blocklist is added. |
-| CSRF | Cookie is SameSite=Strict and used only by `/auth/refresh` and `/auth/logout`, which also require a custom header and a matching Origin. All other calls use the Bearer header and are not cookie-authenticated. |
-| First admin | `prisma db seed` creates it from `ADMIN_EMAIL` and `ADMIN_PASSWORD`. |
+| Item                                  | Design                                                                                                                                                                                                           |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Access token                          | JWT (HS256), 15 minutes, claims `sub`, `role` (system), `iat`, `exp`. Sent as a Bearer header, kept in memory. Secret is at least 32 random bytes from the environment.                                          |
+| Refresh token                         | Random 256-bit opaque value, 7 days, delivered in an httpOnly, Secure, SameSite=Strict cookie scoped to the auth path. Only its SHA-256 hash is stored.                                                          |
+| Rotation                              | Each refresh issues a new token in the same family and marks the old one revoked and replaced.                                                                                                                   |
+| Reuse detection                       | Presenting a revoked token revokes the whole family and returns 401.                                                                                                                                             |
+| Logout, password change, deactivation | Revoke the family or all of the user’s tokens.                                                                                                                                                                   |
+| Hashing                               | Argon2id with at least the OWASP minimum parameters (19 MiB memory, 2 iterations, 1 lane), tuned to roughly 100–250 ms on the production host.                                                                   |
+| Timing                                | When the email is unknown, still verify against a dummy hash so response time does not reveal valid emails.                                                                                                      |
+| Rate limits                           | Login and register: 10 attempts per 15 minutes per IP and per email. Refresh: moderate limit. In-memory store is acceptable for one instance; document the limitation.                                           |
+| Password policy                       | 10–128 characters; no composition rules; reject the most common passwords if a small blocklist is added.                                                                                                         |
+| CSRF                                  | Cookie is SameSite=Strict and used only by `/auth/refresh` and `/auth/logout`, which also require a custom header and a matching Origin. All other calls use the Bearer header and are not cookie-authenticated. |
+| First admin                           | `prisma db seed` creates it from `ADMIN_EMAIL` and `ADMIN_PASSWORD`.                                                                                                                                             |
 
 **Why same-origin matters:** hosting the SPA and API on different default domains (for example *.vercel.app and *.onrender.com) makes the refresh cookie third-party, which modern browsers block. In production one container serves both (see [Deployment](#10-deployment-and-devops)), so there is no CORS and no cross-site cookie problem.
 
@@ -200,16 +200,16 @@ All endpoints are under `/api/v1`. Every project resource is nested under `/proj
 
 ### 6.1 Conventions
 
-| Topic | Convention |
-|---|---|
-| Success envelope | `{ "data": ..., "meta": { ... } }`; `meta` appears on lists |
-| Error envelope | `{ "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [...], "requestId": "..." } }` |
-| Status codes | 200, 201, 204; 400 validation; 401 unauthenticated; 403 forbidden (member without permission); 404 not found or not a member; 409 conflict (version, state, duplicate, archived); 429 rate limited; 500 generic |
-| Pagination | `page` (default 1) and `pageSize` (default 20, max 100). `meta` has `page`, `pageSize`, `total`, `totalPages`. |
-| Sorting, filtering | `sort=-updatedAt`; filters as plain query parameters; unknown parameters rejected. |
-| IDs | UUIDs in URLs; human keys (TC-12, BUG-7) are display fields. |
-| Dates | ISO 8601 in UTC. |
-| Responses | Explicit field selection; password hashes and token data are never returned. |
+| Topic              | Convention                                                                                                                                                                                                      |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Success envelope   | `{ "data": ..., "meta": { ... } }`; `meta` appears on lists                                                                                                                                                     |
+| Error envelope     | `{ "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [...], "requestId": "..." } }`                                                                                                           |
+| Status codes       | 200, 201, 204; 400 validation; 401 unauthenticated; 403 forbidden (member without permission); 404 not found or not a member; 409 conflict (version, state, duplicate, archived); 429 rate limited; 500 generic |
+| Pagination         | `page` (default 1) and `pageSize` (default 20, max 100). `meta` has `page`, `pageSize`, `total`, `totalPages`.                                                                                                  |
+| Sorting, filtering | `sort=-updatedAt`; filters as plain query parameters; unknown parameters rejected.                                                                                                                              |
+| IDs                | UUIDs in URLs; human keys (TC-12, BUG-7) are display fields.                                                                                                                                                    |
+| Dates              | ISO 8601 in UTC.                                                                                                                                                                                                |
+| Responses          | Explicit field selection; password hashes and token data are never returned.                                                                                                                                    |
 
 ### 6.2 Resource map
 
@@ -247,38 +247,38 @@ Security is a design requirement from day one, not a final review.
 
 ### 7.1 Controls
 
-| Area | Control |
-|---|---|
-| Passwords | Argon2id, never logged, never returned |
-| Tokens | Short-lived access token in memory; rotating, hashed, revocable refresh token in an httpOnly Secure SameSite=Strict cookie |
-| Authorization | Shared permission map enforced by middleware; project-scoped queries; 404 for non-members |
-| Input validation | Strict Zod schemas on params, query and body; unknown fields rejected (prevents mass assignment) |
-| Output | Explicit field selection and response schemas; no internal fields or stack traces |
-| SQL | Prisma parameterised queries; `$queryRaw` only with tagged templates |
-| Rate limiting | Auth endpoints and a general per-IP limit |
-| Resource limits | 100 kb JSON body limit; page size cap of 100; max steps per test case (for example 50); max cases per run creation request (for example 500) |
-| HTTP headers | Helmet with a strict Content-Security-Policy (self only); HSTS in production |
-| CORS | Disabled in production (same origin); a single explicit origin in development |
-| Frontend | No `dangerouslySetInnerHTML`; descriptions rendered as plain text |
-| Secrets | Environment variables only; `.env` git-ignored; startup fails if required secrets are missing or too short; secret scanning enabled on the repository |
-| Dependencies | Dependabot, `npm audit --omit=dev` in CI, lockfile committed |
-| Logging | Structured logs with request ID; Authorization header, cookies and passwords redacted |
-| Accounts | Deactivation revokes tokens; generic login errors; registration can be switched off |
+| Area             | Control                                                                                                                                               |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Passwords        | Argon2id, never logged, never returned                                                                                                                |
+| Tokens           | Short-lived access token in memory; rotating, hashed, revocable refresh token in an httpOnly Secure SameSite=Strict cookie                            |
+| Authorization    | Shared permission map enforced by middleware; project-scoped queries; 404 for non-members                                                             |
+| Input validation | Strict Zod schemas on params, query and body; unknown fields rejected (prevents mass assignment)                                                      |
+| Output           | Explicit field selection and response schemas; no internal fields or stack traces                                                                     |
+| SQL              | Prisma parameterised queries; `$queryRaw` only with tagged templates                                                                                  |
+| Rate limiting    | Auth endpoints and a general per-IP limit                                                                                                             |
+| Resource limits  | 100 kb JSON body limit; page size cap of 100; max steps per test case (for example 50); max cases per run creation request (for example 500)          |
+| HTTP headers     | Helmet with a strict Content-Security-Policy (self only); HSTS in production                                                                          |
+| CORS             | Disabled in production (same origin); a single explicit origin in development                                                                         |
+| Frontend         | No `dangerouslySetInnerHTML`; descriptions rendered as plain text                                                                                     |
+| Secrets          | Environment variables only; `.env` git-ignored; startup fails if required secrets are missing or too short; secret scanning enabled on the repository |
+| Dependencies     | Dependabot, `npm audit --omit=dev` in CI, lockfile committed                                                                                          |
+| Logging          | Structured logs with request ID; Authorization header, cookies and passwords redacted                                                                 |
+| Accounts         | Deactivation revokes tokens; generic login errors; registration can be switched off                                                                   |
 
 ### 7.2 OWASP API Security Top 10 (2023) mapping
 
-| Risk | How TMP addresses it |
-|---|---|
-| API1 Broken object level authorization | Project-scoped queries, membership check on every route, cross-project tests |
-| API2 Broken authentication | Argon2id, rotation and reuse detection, rate limits, generic errors |
-| API3 Broken object property level authorization | Strict Zod input, explicit response fields |
-| API4 Unrestricted resource consumption | Body, page and collection limits, rate limits |
-| API5 Broken function level authorization | Permission map plus transition table, matrix-driven tests |
-| API6 Unrestricted access to sensitive business flows | Rate limits on register and login; registration toggle |
-| API7 Server-side request forgery | No user-supplied URLs are fetched in the MVP |
-| API8 Security misconfiguration | Helmet, no stack traces, strict env validation, CORS off in production |
-| API9 Improper inventory management | Versioned `/api/v1`, OpenAPI as the single inventory |
-| API10 Unsafe consumption of APIs | No third-party API consumed in the MVP |
+| Risk                                                 | How TMP addresses it                                                         |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------- |
+| API1 Broken object level authorization               | Project-scoped queries, membership check on every route, cross-project tests |
+| API2 Broken authentication                           | Argon2id, rotation and reuse detection, rate limits, generic errors          |
+| API3 Broken object property level authorization      | Strict Zod input, explicit response fields                                   |
+| API4 Unrestricted resource consumption               | Body, page and collection limits, rate limits                                |
+| API5 Broken function level authorization             | Permission map plus transition table, matrix-driven tests                    |
+| API6 Unrestricted access to sensitive business flows | Rate limits on register and login; registration toggle                       |
+| API7 Server-side request forgery                     | No user-supplied URLs are fetched in the MVP                                 |
+| API8 Security misconfiguration                       | Helmet, no stack traces, strict env validation, CORS off in production       |
+| API9 Improper inventory management                   | Versioned `/api/v1`, OpenAPI as the single inventory                         |
+| API10 Unsafe consumption of APIs                     | No third-party API consumed in the MVP                                       |
 
 ### 7.3 Known limitations to document
 
@@ -292,14 +292,14 @@ Tests are written in the same milestone as the feature, never postponed.
 
 ### 8.1 Test types
 
-| Type | Tools | Scope |
-|---|---|---|
-| Unit | Vitest | State machines, permission map, metric calculations, token logic, version rules |
-| Integration | Vitest + Supertest + real PostgreSQL | Each endpoint with the real database, transactions, constraints, triggers |
-| Frontend component | Vitest + React Testing Library | Forms, role-aware controls, error and empty states |
-| End-to-end | Playwright | The five critical journeys below, against the full stack |
-| Manual API checks | Postman or Swagger UI | Exploratory; optionally exported collection |
-| Security | Manual review, Burp Suite Community, `npm audit` | OWASP mapping in 7.2 |
+| Type               | Tools                                            | Scope                                                                           |
+| ------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Unit               | Vitest                                           | State machines, permission map, metric calculations, token logic, version rules |
+| Integration        | Vitest + Supertest + real PostgreSQL             | Each endpoint with the real database, transactions, constraints, triggers       |
+| Frontend component | Vitest + React Testing Library                   | Forms, role-aware controls, error and empty states                              |
+| End-to-end         | Playwright                                       | The five critical journeys below, against the full stack                        |
+| Manual API checks  | Postman or Swagger UI                            | Exploratory; optionally exported collection                                     |
+| Security           | Manual review, Burp Suite Community, `npm audit` | OWASP mapping in 7.2                                                            |
 
 ### 8.2 Test environment
 
@@ -312,18 +312,21 @@ Tests are written in the same milestone as the feature, never postponed.
 ### 8.3 Must-have scenarios
 
 **Authentication**
+
 - Invalid credentials never authenticate; the message is identical for unknown email and wrong password.
 - Expired or tampered access token is rejected; a token with a different algorithm is rejected.
 - Reusing a rotated refresh token revokes the family.
 - Deactivated user cannot log in or refresh.
 
 **Authorization**
+
 - A matrix-driven test iterates every protected endpoint × role (non-member, DEVELOPER, QA, ADMIN, system ADMIN) and compares the result with the [permission matrix](requirements.md#22-project-permission-matrix).
 - A user cannot read or modify another project’s resource even with a valid resource ID.
 - Archived project rejects every write.
 - The last project ADMIN cannot be removed or demoted.
 
 **Test cases and runs**
+
 - Editing a case creates a new version and leaves earlier versions and their results unchanged.
 - A run case keeps showing the version it was created with after the case is edited.
 - A stale `baseVersion` returns 409.
@@ -333,12 +336,14 @@ Tests are written in the same milestone as the feature, never postponed.
 - Direct SQL UPDATE or DELETE on results and versions fails because of the triggers.
 
 **Defects**
+
 - Every valid transition succeeds and writes an event; every invalid transition returns 409.
 - Resolve without a resolution fails; reopen without a comment fails.
 - Only Failed or Blocked results of the same project can be linked.
 - A developer can only move defects assigned to them.
 
 **Dashboard**
+
 - Given a fixed dataset, every metric equals the hand-computed value from the [metrics definitions](requirements.md#34-metrics-definitions) (pass rate with and without Blocked, empty project returns —, archived cases excluded).
 
 ### 8.4 End-to-end journeys
@@ -356,17 +361,17 @@ Tests are written in the same milestone as the feature, never postponed.
 
 ## 9. Non-functional requirements
 
-| Category | Target | How to verify |
-|---|---|---|
-| Performance | List endpoints p95 under 300 ms and dashboard p95 under 500 ms with 10,000 cases and 50,000 results | `perf` seed (see [database-design.md](database-design.md#6-seed-data)) + autocannon or k6, plus `EXPLAIN ANALYZE` |
-| Scalability of data | All list endpoints paginated; every foreign key and every filtered or sorted column indexed | Schema review, query plans |
-| Security | No critical or high findings from `npm audit --omit=dev`; OWASP mapping complete | CI, manual review |
-| Reliability | History is never lost: results, versions and events are append-only; multi-record writes are transactional | Integration tests, trigger tests |
-| Availability | Readiness endpoint reflects database health; graceful shutdown on SIGTERM | Manual check, container restart test |
-| Maintainability | Controllers contain no business rules or Prisma calls; strict TypeScript; no lint warnings | ESLint rules, review |
-| Testability | Critical logic covered as in 8.3 | CI coverage report |
-| Usability | Loading, empty and error states on every screen; keyboard-reachable controls; labels on all inputs | Component tests, manual pass, Lighthouse accessibility check |
-| Documentation | Setup in under 10 minutes from a clean clone; OpenAPI always matches the code | Fresh-clone test, generated spec |
+| Category            | Target                                                                                                     | How to verify                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Performance         | List endpoints p95 under 300 ms and dashboard p95 under 500 ms with 10,000 cases and 50,000 results        | `perf` seed (see [database-design.md](database-design.md#6-seed-data)) + autocannon or k6, plus `EXPLAIN ANALYZE` |
+| Scalability of data | All list endpoints paginated; every foreign key and every filtered or sorted column indexed                | Schema review, query plans                                                                                        |
+| Security            | No critical or high findings from `npm audit --omit=dev`; OWASP mapping complete                           | CI, manual review                                                                                                 |
+| Reliability         | History is never lost: results, versions and events are append-only; multi-record writes are transactional | Integration tests, trigger tests                                                                                  |
+| Availability        | Readiness endpoint reflects database health; graceful shutdown on SIGTERM                                  | Manual check, container restart test                                                                              |
+| Maintainability     | Controllers contain no business rules or Prisma calls; strict TypeScript; no lint warnings                 | ESLint rules, review                                                                                              |
+| Testability         | Critical logic covered as in 8.3                                                                           | CI coverage report                                                                                                |
+| Usability           | Loading, empty and error states on every screen; keyboard-reachable controls; labels on all inputs         | Component tests, manual pass, Lighthouse accessibility check                                                      |
+| Documentation       | Setup in under 10 minutes from a clean clone; OpenAPI always matches the code                              | Fresh-clone test, generated spec                                                                                  |
 
 ## 10. Deployment and DevOps
 
@@ -390,25 +395,25 @@ If the Argon2 native module fails to install on a minimal image, use an image wi
 
 ### 10.3 Configuration
 
-| Variable | Purpose |
-|---|---|
-| NODE_ENV, PORT, LOG_LEVEL | Runtime |
-| DATABASE_URL | PostgreSQL connection string |
-| JWT_ACCESS_SECRET | At least 32 random bytes |
+| Variable                                 | Purpose                              |
+| ---------------------------------------- | ------------------------------------ |
+| NODE_ENV, PORT, LOG_LEVEL                | Runtime                              |
+| DATABASE_URL                             | PostgreSQL connection string         |
+| JWT_ACCESS_SECRET                        | At least 32 random bytes             |
 | ACCESS_TOKEN_TTL, REFRESH_TOKEN_TTL_DAYS | Token lifetimes (15 minutes, 7 days) |
-| ALLOW_REGISTRATION | true or false |
-| ADMIN_EMAIL, ADMIN_PASSWORD | Used only by the seed script |
-| CORS_ORIGIN | Development only |
+| ALLOW_REGISTRATION                       | true or false                        |
+| ADMIN_EMAIL, ADMIN_PASSWORD              | Used only by the seed script         |
+| CORS_ORIGIN                              | Development only                     |
 
 Validate all variables with Zod at startup and fail fast. Commit `.env.example`, never `.env`.
 
 ### 10.4 CI/CD
 
-| Workflow | Trigger | Steps |
-|---|---|---|
-| `ci.yml` | Pull request and push | Install with cache → lint and format check → type check (all workspaces) → unit tests → integration tests with a Postgres service container → `prisma migrate deploy` on the test DB → build frontend and backend → `npm audit --omit=dev` → Docker image build |
-| E2E job | Push to main and PRs touching UI or API | Start the stack from the image, seed, run Playwright, upload traces on failure |
-| `deploy.yml` | Push to main, only after CI and E2E pass | Build and push the image to GitHub Container Registry → run migrations → deploy → smoke test `/health/ready` |
+| Workflow     | Trigger                                  | Steps                                                                                                                                                                                                                                                           |
+| ------------ | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`     | Pull request and push                    | Install with cache → lint and format check → type check (all workspaces) → unit tests → integration tests with a Postgres service container → `prisma migrate deploy` on the test DB → build frontend and backend → `npm audit --omit=dev` → Docker image build |
+| E2E job      | Push to main and PRs touching UI or API  | Start the stack from the image, seed, run Playwright, upload traces on failure                                                                                                                                                                                  |
+| `deploy.yml` | Push to main, only after CI and E2E pass | Build and push the image to GitHub Container Registry → run migrations → deploy → smoke test `/health/ready`                                                                                                                                                    |
 
 Set up `ci.yml` in Milestone 0 with a trivial test so every later milestone starts with a green pipeline.
 
@@ -427,18 +432,18 @@ Pick in Milestone 8 and re-check current free-tier terms then, because they chan
 
 ## 11. Decision log
 
-| Decision | Chosen | Alternative considered |
-|---|---|---|
-| Who creates projects | Any authenticated user, who becomes project ADMIN | Only system ADMIN |
-| Pass rate | Passed ÷ (Passed + Failed); Blocked reported separately | Include Blocked in executed tests |
-| Suite structure | Tree, depth up to 3 | Flat suites |
-| Test case content versioning | Immutable versions, run cases pin a version | Copy a snapshot into each run case |
-| Deployment | Single container serving API and SPA | Separate frontend and API hosts with a custom domain |
-| Workspace tool | npm workspaces | pnpm workspaces |
-| Descriptions | Plain text | Markdown |
-| Registration | Open, switchable with `ALLOW_REGISTRATION` | Admin-created accounts only |
-| Refresh token lifetime | 7 days | Shorter or longer |
-| Repository layer | Optional, only for complex queries | One repository per module |
-| API documentation | Generated OpenAPI from Zod schemas | Hand-written endpoint list |
+| Decision                     | Chosen                                                  | Alternative considered                               |
+| ---------------------------- | ------------------------------------------------------- | ---------------------------------------------------- |
+| Who creates projects         | Any authenticated user, who becomes project ADMIN       | Only system ADMIN                                    |
+| Pass rate                    | Passed ÷ (Passed + Failed); Blocked reported separately | Include Blocked in executed tests                    |
+| Suite structure              | Tree, depth up to 3                                     | Flat suites                                          |
+| Test case content versioning | Immutable versions, run cases pin a version             | Copy a snapshot into each run case                   |
+| Deployment                   | Single container serving API and SPA                    | Separate frontend and API hosts with a custom domain |
+| Workspace tool               | npm workspaces                                          | pnpm workspaces                                      |
+| Descriptions                 | Plain text                                              | Markdown                                             |
+| Registration                 | Open, switchable with `ALLOW_REGISTRATION`              | Admin-created accounts only                          |
+| Refresh token lifetime       | 7 days                                                  | Shorter or longer                                    |
+| Repository layer             | Optional, only for complex queries                      | One repository per module                            |
+| API documentation            | Generated OpenAPI from Zod schemas                      | Hand-written endpoint list                           |
 
 Update this table whenever a decision changes, with the reason.

@@ -1,0 +1,356 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SystemRole {
+  ADMIN
+  USER
+}
+
+enum ProjectRole {
+  ADMIN
+  QA
+  DEVELOPER
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum TestType {
+  FUNCTIONAL
+  REGRESSION
+  SMOKE
+  INTEGRATION
+  SECURITY
+  PERFORMANCE
+  OTHER
+}
+
+enum RunStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ExecutionStatus {
+  NOT_RUN
+  PASSED
+  FAILED
+  BLOCKED
+}
+
+enum ResultStatus {
+  PASSED
+  FAILED
+  BLOCKED
+}
+
+enum Severity {
+  MINOR
+  MAJOR
+  CRITICAL
+  BLOCKER
+}
+
+enum DefectStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REOPENED
+}
+
+enum DefectResolution {
+  FIXED
+  DUPLICATE
+  WONT_FIX
+  CANNOT_REPRODUCE
+  BY_DESIGN
+}
+
+enum DefectEventType {
+  CREATED
+  STATUS_CHANGED
+  ASSIGNED
+  FIELD_UPDATED
+  RESULT_LINKED
+  RESULT_UNLINKED
+}
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  email        String     @unique
+  name         String
+  passwordHash String
+  systemRole   SystemRole @default(USER)
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  refreshTokens    RefreshToken[]
+  createdProjects  Project[]          @relation("ProjectCreator")
+  memberships      ProjectMember[]
+  createdCases     TestCase[]         @relation("CaseCreator")
+  createdVersions  TestCaseVersion[]  @relation("VersionAuthor")
+  createdRuns      TestRun[]          @relation("RunCreator")
+  assignedRunCases TestRunCase[]      @relation("RunCaseAssignee")
+  executedResults  TestResult[]       @relation("ResultExecutor")
+  reportedDefects  Defect[]           @relation("DefectReporter")
+  assignedDefects  Defect[]           @relation("DefectAssignee")
+  linkedResults    DefectTestResult[] @relation("DefectLinker")
+  defectComments   DefectComment[]    @relation("CommentAuthor")
+  defectEvents     DefectEvent[]      @relation("EventActor")
+}
+
+model RefreshToken {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  familyId     String    @db.Uuid
+  tokenHash    String    @unique
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?   @db.Uuid
+  createdAt    DateTime  @default(now())
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+model Project {
+  id          String          @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+  archivedAt  DateTime?
+  testCaseSeq Int             @default(0)
+  defectSeq   Int             @default(0)
+  createdById String          @db.Uuid
+  createdBy   User            @relation("ProjectCreator", fields: [createdById], references: [id])
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  members     ProjectMember[]
+  suites      TestSuite[]
+  testCases   TestCase[]
+  runs        TestRun[]
+  defects     Defect[]
+}
+
+model ProjectMember {
+  id        String      @id @default(uuid()) @db.Uuid
+  projectId String      @db.Uuid
+  project   Project     @relation(fields: [projectId], references: [id])
+  userId    String      @db.Uuid
+  user      User        @relation(fields: [userId], references: [id])
+  role      ProjectRole
+  createdAt DateTime    @default(now())
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+model TestSuite {
+  id          String      @id @default(uuid()) @db.Uuid
+  projectId   String      @db.Uuid
+  project     Project     @relation(fields: [projectId], references: [id])
+  parentId    String?     @db.Uuid
+  parent      TestSuite?  @relation("SuiteTree", fields: [parentId], references: [id])
+  children    TestSuite[] @relation("SuiteTree")
+  name        String
+  description String?
+  position    Int         @default(0)
+  archivedAt  DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  testCases   TestCase[]
+
+  @@index([projectId, parentId])
+}
+
+model TestCase {
+  id               String           @id @default(uuid()) @db.Uuid
+  projectId        String           @db.Uuid
+  project          Project          @relation(fields: [projectId], references: [id])
+  suiteId          String           @db.Uuid
+  suite            TestSuite        @relation(fields: [suiteId], references: [id])
+  number           Int
+  currentVersionId String?          @unique @db.Uuid
+  currentVersion   TestCaseVersion? @relation("CurrentVersion", fields: [currentVersionId], references: [id])
+  versions         TestCaseVersion[] @relation("CaseVersions")
+  archivedAt       DateTime?
+  createdById      String           @db.Uuid
+  createdBy        User             @relation("CaseCreator", fields: [createdById], references: [id])
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  runCases         TestRunCase[]
+
+  @@unique([projectId, number])
+  @@index([projectId, suiteId])
+  @@index([projectId, archivedAt])
+}
+
+model TestCaseVersion {
+  id             String        @id @default(uuid()) @db.Uuid
+  testCaseId     String        @db.Uuid
+  testCase       TestCase      @relation("CaseVersions", fields: [testCaseId], references: [id])
+  currentFor     TestCase?     @relation("CurrentVersion")
+  versionNumber  Int
+  title          String
+  description    String?
+  preconditions  String?
+  expectedResult String
+  priority       Priority
+  type           TestType
+  createdById    String        @db.Uuid
+  createdBy      User          @relation("VersionAuthor", fields: [createdById], references: [id])
+  createdAt      DateTime      @default(now())
+  steps          TestStep[]
+  runCases       TestRunCase[]
+
+  @@unique([testCaseId, versionNumber])
+}
+
+model TestStep {
+  id             String          @id @default(uuid()) @db.Uuid
+  versionId      String          @db.Uuid
+  version        TestCaseVersion @relation(fields: [versionId], references: [id])
+  stepOrder      Int
+  action         String
+  expectedResult String?
+
+  @@unique([versionId, stepOrder])
+}
+
+model TestRun {
+  id           String        @id @default(uuid()) @db.Uuid
+  projectId    String        @db.Uuid
+  project      Project       @relation(fields: [projectId], references: [id])
+  name         String
+  description  String?
+  environment  String?
+  buildVersion String?
+  status       RunStatus     @default(PLANNED)
+  createdById  String        @db.Uuid
+  createdBy    User          @relation("RunCreator", fields: [createdById], references: [id])
+  startedAt    DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  runCases     TestRunCase[]
+
+  @@index([projectId, status])
+  @@index([projectId, createdAt])
+}
+
+model TestRunCase {
+  id                String          @id @default(uuid()) @db.Uuid
+  testRunId         String          @db.Uuid
+  testRun           TestRun         @relation(fields: [testRunId], references: [id])
+  testCaseId        String          @db.Uuid
+  testCase          TestCase        @relation(fields: [testCaseId], references: [id])
+  testCaseVersionId String          @db.Uuid
+  testCaseVersion   TestCaseVersion @relation(fields: [testCaseVersionId], references: [id])
+  assigneeId        String?         @db.Uuid
+  assignee          User?           @relation("RunCaseAssignee", fields: [assigneeId], references: [id])
+  currentStatus     ExecutionStatus @default(NOT_RUN)
+  lastExecutedAt    DateTime?
+  results           TestResult[]
+
+  @@unique([testRunId, testCaseId])
+  @@index([testRunId, currentStatus])
+  @@index([testCaseId])
+}
+
+model TestResult {
+  id            String             @id @default(uuid()) @db.Uuid
+  testRunCaseId String             @db.Uuid
+  testRunCase   TestRunCase        @relation(fields: [testRunCaseId], references: [id])
+  status        ResultStatus
+  actualResult  String?
+  notes         String?
+  executedById  String             @db.Uuid
+  executedBy    User               @relation("ResultExecutor", fields: [executedById], references: [id])
+  executedAt    DateTime           @default(now())
+  defects       DefectTestResult[]
+
+  @@index([testRunCaseId, executedAt])
+}
+
+model Defect {
+  id               String             @id @default(uuid()) @db.Uuid
+  projectId        String             @db.Uuid
+  project          Project            @relation(fields: [projectId], references: [id])
+  number           Int
+  title            String
+  description      String
+  stepsToReproduce String?
+  severity         Severity
+  priority         Priority
+  status           DefectStatus       @default(OPEN)
+  resolution       DefectResolution?
+  resolutionNote   String?
+  reporterId       String             @db.Uuid
+  reporter         User               @relation("DefectReporter", fields: [reporterId], references: [id])
+  assigneeId       String?            @db.Uuid
+  assignee         User?              @relation("DefectAssignee", fields: [assigneeId], references: [id])
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  resolvedAt       DateTime?
+  closedAt         DateTime?
+  results          DefectTestResult[]
+  comments         DefectComment[]
+  events           DefectEvent[]
+
+  @@unique([projectId, number])
+  @@index([projectId, status])
+  @@index([assigneeId, status])
+}
+
+model DefectTestResult {
+  defectId     String     @db.Uuid
+  defect       Defect     @relation(fields: [defectId], references: [id])
+  testResultId String     @db.Uuid
+  testResult   TestResult @relation(fields: [testResultId], references: [id])
+  linkedById   String     @db.Uuid
+  linkedBy     User       @relation("DefectLinker", fields: [linkedById], references: [id])
+  linkedAt     DateTime   @default(now())
+
+  @@id([defectId, testResultId])
+  @@index([testResultId])
+}
+
+model DefectComment {
+  id        String    @id @default(uuid()) @db.Uuid
+  defectId  String    @db.Uuid
+  defect    Defect    @relation(fields: [defectId], references: [id])
+  authorId  String    @db.Uuid
+  author    User      @relation("CommentAuthor", fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime  @default(now())
+  editedAt  DateTime?
+
+  @@index([defectId, createdAt])
+}
+
+model DefectEvent {
+  id         String          @id @default(uuid()) @db.Uuid
+  defectId   String          @db.Uuid
+  defect     Defect          @relation(fields: [defectId], references: [id])
+  actorId    String          @db.Uuid
+  actor      User            @relation("EventActor", fields: [actorId], references: [id])
+  type       DefectEventType
+  fromStatus DefectStatus?
+  toStatus   DefectStatus?
+  data       Json?
+  createdAt  DateTime        @default(now())
+
+  @@index([defectId, createdAt])
+}
