@@ -5,11 +5,35 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Minor and patch updates arrive as one PR per week instead of many.
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Prisma 7 is a separate, planned upgrade task (see the decision log).
+      - dependency-name: prisma
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@prisma/client'
+        update-types: ['version-update:semver-major']
+      # Toolchain majors wait until typescript-eslint and the other tools support them.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # Types must match the runtime Node version (22, see .nvmrc).
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # The Node version moves together with .nvmrc, engines and CI, in one deliberate change.
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
