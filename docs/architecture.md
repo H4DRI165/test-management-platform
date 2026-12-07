@@ -432,21 +432,22 @@ Pick in Milestone 8 and re-check current free-tier terms then, because they chan
 
 ## 11. Decision log
 
-| Decision                     | Chosen                                                  | Alternative considered                               |
-| ---------------------------- | ------------------------------------------------------- | ---------------------------------------------------- |
-| Who creates projects         | Any authenticated user, who becomes project ADMIN       | Only system ADMIN                                    |
-| Pass rate                    | Passed ÷ (Passed + Failed); Blocked reported separately | Include Blocked in executed tests                    |
-| Suite structure              | Tree, depth up to 3                                     | Flat suites                                          |
-| Test case content versioning | Immutable versions, run cases pin a version             | Copy a snapshot into each run case                   |
-| Deployment                   | Single container serving API and SPA                    | Separate frontend and API hosts with a custom domain |
-| Workspace tool               | npm workspaces                                          | pnpm workspaces                                      |
-| Descriptions                 | Plain text                                              | Markdown                                             |
-| Registration                 | Open, switchable with `ALLOW_REGISTRATION`              | Admin-created accounts only                          |
-| Refresh token lifetime       | 7 days                                                  | Shorter or longer                                    |
-| Repository layer             | Optional, only for complex queries                      | One repository per module                            |
-| API documentation            | Generated OpenAPI from Zod schemas                      | Hand-written endpoint list                           |
-| Tailwind setup               | Tailwind v4 with `@theme` design tokens in `index.css`  | Tailwind v3 with `tailwind.config.js`                |
-| Fonts                        | Self-hosted via Fontsource (CSP stays self-only)        | Google Fonts                                         |
-| Visual style                 | Cool slate and teal; status colours and left stripe     | Default cream and terracotta or dark themes          |
+| Decision                     | Chosen                                                                                                    | Alternative considered                                                 |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Who creates projects         | Any authenticated user, who becomes project ADMIN                                                         | Only system ADMIN                                                      |
+| Pass rate                    | Passed ÷ (Passed + Failed); Blocked reported separately                                                   | Include Blocked in executed tests                                      |
+| Suite structure              | Tree, depth up to 3                                                                                       | Flat suites                                                            |
+| Test case content versioning | Immutable versions, run cases pin a version                                                               | Copy a snapshot into each run case                                     |
+| Deployment                   | Single container serving API and SPA                                                                      | Separate frontend and API hosts with a custom domain                   |
+| Workspace tool               | npm workspaces                                                                                            | pnpm workspaces                                                        |
+| Descriptions                 | Plain text                                                                                                | Markdown                                                               |
+| Registration                 | Open, switchable with `ALLOW_REGISTRATION`                                                                | Admin-created accounts only                                            |
+| Refresh token lifetime       | 7 days                                                                                                    | Shorter or longer                                                      |
+| Repository layer             | Optional, only for complex queries                                                                        | One repository per module                                              |
+| API documentation            | Generated OpenAPI from Zod schemas                                                                        | Hand-written endpoint list                                             |
+| Tailwind setup               | Tailwind v4 with `@theme` design tokens in `index.css`                                                    | Tailwind v3 with `tailwind.config.js`                                  |
+| Fonts                        | Self-hosted via Fontsource (CSP stays self-only)                                                          | Google Fonts                                                           |
+| Visual style                 | Cool slate and teal; status colours and left stripe                                                       | Default cream and terracotta or dark themes                            |
+| Audit findings in Prisma CLI | Override `deepmerge-ts` 8.0.0 and `effect` 3.22.1 (dev tooling only); Prisma 7 upgrade is a separate task | `npm audit fix --force` (jumps to Prisma 7); relax CI to critical only |
 
 Update this table whenever a decision changes, with the reason.

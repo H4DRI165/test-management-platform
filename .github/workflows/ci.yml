@@ -78,11 +78,9 @@ jobs:
         run: docker build -t tmp:ci .
 
   audit:
-    name: Dependency audit (non-blocking for now)
+    name: Dependency audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # TODO: remove continue-on-error once the Prisma CLI findings are resolved (see decision log).
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
