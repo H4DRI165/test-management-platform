@@ -131,9 +131,9 @@ export async function revokeRefreshTokenFamily(rawToken: string): Promise<void> 
   if (existing) await revokeFamily(existing.familyId);
 }
 
-/** Password change, deactivation. */
-export async function revokeAllRefreshTokens(userId: string): Promise<void> {
-  await prisma.refreshToken.updateMany({
+/** Password change, deactivation. Pass `db` to run inside a transaction. */
+export async function revokeAllRefreshTokens(userId: string, db: Db = prisma): Promise<void> {
+  await db.refreshToken.updateMany({
     where: { userId, revokedAt: null },
     data: { revokedAt: new Date() },
   });

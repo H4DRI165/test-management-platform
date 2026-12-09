@@ -12,7 +12,7 @@ import {
   type IssuedRefreshToken,
 } from '../../lib/tokens';
 
-const publicUserSelect = {
+export const publicUserSelect = {
   id: true,
   email: true,
   name: true,
