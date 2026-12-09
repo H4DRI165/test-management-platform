@@ -95,7 +95,7 @@ npm run dev                     # API on :3000, web app on :5173
 
 Open http://localhost:5173. The Connection panel should show the API and the database as **Connected**.
 
-`npm run db:seed` is a placeholder until Milestone 1, when it will create the admin user (it will need `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`).
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 10 characters) in `.env`, then run `npm run db:seed` to create the first system admin. The seed is idempotent: if the email already exists, that user is promoted to system admin and reactivated, and the password is not changed.
 
 Configuration variables are listed in [architecture](docs/architecture.md#103-configuration).
 
