@@ -1,0 +1,38 @@
+# Project: Test Management Platform (TMP)
+npm workspaces monorepo: apps/backend (Express 5, Prisma 6, Zod 4), apps/frontend (React 19, Vite, Tailwind 4), packages/shared (Zod schemas, enums, permissions). ESM everywhere.
+
+## How to work
+- One small task at a time. Edit at most 3 files per task.
+- Before writing code, read one existing similar file and copy its pattern (for example the admin-users module).
+- Do not touch unrelated files. Do not rename or reformat existing code.
+- Do not run installs, migrations or git commands unless asked.
+- If requirements are unclear, ask. Do not guess.
+
+## TypeScript rules (lint is strict)
+- Never use `any`. Use `unknown` and narrow it.
+- Use `import type` for type-only imports.
+- No inline `import('...')` types.
+- No `!` non-null assertions and no `as` casts. If unavoidable, add a one-line comment why.
+- No `eslint-disable` comments.
+
+## Backend rules
+- Layers: routes -> controller -> service -> Prisma. Controllers have no business rules and no Prisma.
+- Services throw `AppError(code, httpStatus, message)` from `src/lib/errors.ts`.
+- Success response: `{ data }`, lists add `meta`. Errors use the standard error shape.
+- Validate bodies with shared Zod schemas (`validate(schema)`). Express 5 `req.query` is read-only: parse params and query in the controller.
+- Schemas live in `packages/shared/src/schemas` and are exported from `packages/shared/src/index.ts`.
+- Every Prisma query on a project resource must include `projectId`. Non-members get 404.
+- Never return `passwordHash` or token data. Use explicit `select`.
+- Multi-record writes use `prisma.$transaction`.
+- Tests: Vitest + Supertest in `apps/backend/tests/integration`, using factories in `tests/factories`.
+
+## Frontend rules
+- Server state with TanStack Query. API calls through `lib/apiClient.ts`.
+- Reuse components in `components/ui` (Button, Panel, StatusBadge).
+- Tailwind classes use the design tokens in `index.css` (ink, canvas, surface, line, muted, accent, pass, fail, blocked, notrun).
+- Tests: Vitest + Testing Library.
+
+## When done
+End every task with this line:
+Run: npm run lint, npm run typecheck, npm test
+Never say they pass. You have not run them.
