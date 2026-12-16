@@ -135,14 +135,14 @@ test-management-platform/
 
 ## Documentation
 
-| Document                                   | What it covers                                                                                                |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| [Documentation index and roadmap](docs/00-index-and-roadmap.md) | Document index, milestone plan, progress and risks |
-| [Charter and PRD](docs/01-charter-and-prd.md) | Product scope, roles, domain rules and requirements |
-| [Architecture](docs/02-architecture.md) | Technical decisions, structure, security and deployment |
-| [Data model and API](docs/03-data-model-and-api.md) | Prisma model, integrity rules, transactions and seeds |
-| [Test plan](docs/04-test-plan.md) | Test levels, requirement traceability and critical scenarios |
-| [Engineering guide](docs/05-engineering-guide.md) | Workflow, conventions and definition of done |
+| Document                                                        | What it covers                                               |
+| --------------------------------------------------------------- | ------------------------------------------------------------ |
+| [Documentation index and roadmap](docs/00-index-and-roadmap.md) | Document index, milestone plan, progress and risks           |
+| [Charter and PRD](docs/01-charter-and-prd.md)                   | Product scope, roles, domain rules and requirements          |
+| [Architecture](docs/02-architecture.md)                         | Technical decisions, structure, security and deployment      |
+| [Data model and API](docs/03-data-model-and-api.md)             | Prisma model, integrity rules, transactions and seeds        |
+| [Test plan](docs/04-test-plan.md)                               | Test levels, requirement traceability and critical scenarios |
+| [Engineering guide](docs/05-engineering-guide.md)               | Workflow, conventions and definition of done                 |
 
 The API reference is generated from the code and served at `/api/docs`.
 

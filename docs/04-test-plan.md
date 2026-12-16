@@ -6,12 +6,12 @@ This plan defines how TMP requirements are verified. The detailed requirement id
 
 ## 1. Test levels
 
-| Level | Purpose | Examples |
-|---|---|---|
-| Unit | Verify isolated domain logic and validation | Permission decisions, transitions, metric calculations, schemas |
-| Integration | Verify services and persistence against PostgreSQL | Transactions, token rotation, version pinning, append-only triggers |
-| API | Verify HTTP contracts, authentication and authorization | Status codes, error bodies, project scoping, pagination |
-| End-to-end | Verify key user journeys through the browser and API | Sign in, create project, author cases, execute a run, inspect results |
+| Level       | Purpose                                                 | Examples                                                              |
+| ----------- | ------------------------------------------------------- | --------------------------------------------------------------------- |
+| Unit        | Verify isolated domain logic and validation             | Permission decisions, transitions, metric calculations, schemas       |
+| Integration | Verify services and persistence against PostgreSQL      | Transactions, token rotation, version pinning, append-only triggers   |
+| API         | Verify HTTP contracts, authentication and authorization | Status codes, error bodies, project scoping, pagination               |
+| End-to-end  | Verify key user journeys through the browser and API    | Sign in, create project, author cases, execute a run, inspect results |
 
 Use a real PostgreSQL test database for integration tests. Keep test data isolated and deterministic; reset between scenarios. Never use production credentials or personal data in fixtures.
 
@@ -26,15 +26,15 @@ Use a real PostgreSQL test database for integration tests. Keep test data isolat
 
 ## 3. Requirements traceability
 
-| Area | Requirement IDs | Verification focus |
-|---|---|---|
-| Authentication and users | AUTH-01–AUTH-05, USR-01 | Registration/login errors, refresh rotation and reuse detection, logout, password change, admin protections |
-| Projects and authorization | PRJ-01–PRJ-04 | Membership scoping, role matrix, archived-project write rejection, last-admin guard |
-| Suites and cases | SUI-01–SUI-02, CAS-01–CAS-05 | Tree depth/cycles, numbering, version history, stale-write conflict, search and archive behavior |
-| Runs and results | RUN-* | Pinned case version, assignment, lifecycle, append-only results and retest history |
-| Defects | DEF-* | Transition table, assignee rules, resolution, comments/events and result links |
-| Dashboard and reports | DASH-* | Metric definitions and run-scoped aggregation |
-| Cross-cutting | NFR-* | Configuration, consistent errors, security, performance and strict compilation |
+| Area                       | Requirement IDs              | Verification focus                                                                                          |
+| -------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Authentication and users   | AUTH-01–AUTH-05, USR-01      | Registration/login errors, refresh rotation and reuse detection, logout, password change, admin protections |
+| Projects and authorization | PRJ-01–PRJ-04                | Membership scoping, role matrix, archived-project write rejection, last-admin guard                         |
+| Suites and cases           | SUI-01–SUI-02, CAS-01–CAS-05 | Tree depth/cycles, numbering, version history, stale-write conflict, search and archive behavior            |
+| Runs and results           | RUN-*                        | Pinned case version, assignment, lifecycle, append-only results and retest history                          |
+| Defects                    | DEF-*                        | Transition table, assignee rules, resolution, comments/events and result links                              |
+| Dashboard and reports      | DASH-*                       | Metric definitions and run-scoped aggregation                                                               |
+| Cross-cutting              | NFR-*                        | Configuration, consistent errors, security, performance and strict compilation                              |
 
 Keep this table synchronized with the requirement IDs in the PRD as features are implemented. Architecture-specific must-have scenarios are listed in [02-architecture.md](02-architecture.md#83-must-have-scenarios).
 
@@ -60,6 +60,6 @@ Keep this table synchronized with the requirement IDs in the PRD as features are
 
 Record release-level verification here or link the CI run from the changelog. Do not mark a requirement verified based only on a page rendering.
 
-| Date / release | Scope | Result | Evidence |
-|---|---|---|---|
-| Pending | M2 onward | Not run | Add CI run or review evidence when available |
+| Date / release | Scope     | Result  | Evidence                                     |
+| -------------- | --------- | ------- | -------------------------------------------- |
+| Pending        | M2 onward | Not run | Add CI run or review evidence when available |

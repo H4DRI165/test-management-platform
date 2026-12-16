@@ -216,14 +216,14 @@ The standalone AI Test Case Generator stays separate during the MVP. In v2.0 the
 
 ## Glossary
 
-| Term | Meaning |
-|---|---|
-| Project member | User with an explicit membership and project role; system admins are treated as project admins by policy. |
-| Test case | Stable identity for a test, independent of its editable content versions. |
-| Test case version | Immutable snapshot of test content. A run case pins one version. |
-| Test run | A planned or active execution containing selected test cases. |
-| Run case | A test case's inclusion in one run, pinned to a test case version. |
-| Result | Append-only execution outcome (Passed, Failed or Blocked) recorded for a run case. |
-| Retest | A new result for an existing run case; earlier outcomes remain in history. |
-| Defect event | Immutable record of a meaningful defect change, such as a transition or assignment. |
-| RBAC | Role-based access control; TMP applies system and project roles. |
+| Term              | Meaning                                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------- |
+| Project member    | User with an explicit membership and project role; system admins are treated as project admins by policy. |
+| Test case         | Stable identity for a test, independent of its editable content versions.                                 |
+| Test case version | Immutable snapshot of test content. A run case pins one version.                                          |
+| Test run          | A planned or active execution containing selected test cases.                                             |
+| Run case          | A test case's inclusion in one run, pinned to a test case version.                                        |
+| Result            | Append-only execution outcome (Passed, Failed or Blocked) recorded for a run case.                        |
+| Retest            | A new result for an existing run case; earlier outcomes remain in history.                                |
+| Defect event      | Immutable record of a meaningful defect change, such as a transition or assignment.                       |
+| RBAC              | Role-based access control; TMP applies system and project roles.                                          |
