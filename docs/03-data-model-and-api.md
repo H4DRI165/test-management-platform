@@ -1,10 +1,10 @@
-# Test Management Platform (TMP) — Database Design
+# Data Model, API and Persistence Design
 
-**Status:** ready for implementation · **Version:** 2.0
+Version 1.0 | 17 December 2026 | Status: Active
 
-Related documents: [requirements.md](requirements.md) · [architecture.md](architecture.md) · [roadmap.md](roadmap.md)
+Related documents: [01-charter-and-prd.md](01-charter-and-prd.md) · [02-architecture.md](02-architecture.md) · [00-index-and-roadmap.md](00-index-and-roadmap.md)
 
-PostgreSQL is the primary database, accessed through Prisma. The business rules behind this model (versioning, append-only results, defect workflow, archival policy) are defined in [requirements.md](requirements.md#3-domain-rules).
+PostgreSQL is the primary database, accessed through Prisma. The business rules behind this model (versioning, append-only results, defect workflow, archival policy) are defined in [01-charter-and-prd.md](01-charter-and-prd.md#3-domain-rules). The live endpoint contract is generated from the code and served at `/api/docs`; this document records data and integration constraints rather than duplicating generated schemas.
 
 ## 1. Relationships
 
@@ -349,7 +349,7 @@ Note: `TestCase.currentVersionId` is an update on `TestCase`, not on the version
 
 Other rules enforced in the service layer (cannot be expressed in Prisma): result links must stay within one project; suite depth and cycle checks; sibling suite name uniqueness among active suites; at least one project ADMIN per project; assignee must be a member; archived-project write block.
 
-Referential integrity: foreign keys use Prisma’s default restrictive behaviour for domain data, because nothing in the domain is hard-deleted (see the [archival policy](requirements.md#35-suites-identifiers-and-archival-policy)). The only real deletes are `ProjectMember` rows and, through cascade, refresh tokens.
+Referential integrity: foreign keys use Prisma’s default restrictive behaviour for domain data, because nothing in the domain is hard-deleted (see the [archival policy](01-charter-and-prd.md#35-suites-identifiers-and-archival-policy)). The only real deletes are `ProjectMember` rows and, through cascade, refresh tokens.
 
 ## 4. Transactions
 
@@ -383,10 +383,10 @@ SELECT status, COUNT(*) AS total FROM (
 GROUP BY status;
 ```
 
-Not run = total active cases minus the sum of these counts. Verify the plan with `EXPLAIN ANALYZE` against the performance seed data. Add a trigram index for test case search only if measurements show it is needed. The metric definitions are in [requirements.md](requirements.md#34-metrics-definitions).
+Not run = total active cases minus the sum of these counts. Verify the plan with `EXPLAIN ANALYZE` against the performance seed data. Add a trigram index for test case search only if measurements show it is needed. The metric definitions are in [01-charter-and-prd.md](01-charter-and-prd.md#34-metrics-definitions).
 
 ## 6. Seed data
 
 - `seed.ts` creates the system admin from environment variables.
 - A `demo` seed creates the project ‘E-Commerce Demo’, three users (admin, QA, developer) with documented demo passwords, suites, about 30 cases with versions, two completed runs with mixed results, and defects in different states.
-- A separate `perf` seed generates 10,000 cases and 50,000 results for performance measurement (targets in [architecture.md](architecture.md#9-non-functional-requirements)).
+- A separate `perf` seed generates 10,000 cases and 50,000 results for performance measurement (targets in [02-architecture.md](02-architecture.md#9-non-functional-requirements)).

@@ -1,10 +1,30 @@
-# Test Management Platform (TMP) — Requirements
+# Charter, Product Requirements Document and Glossary
 
-**Status:** ready for implementation · **Version:** 2.0
+Version 1.0 | 17 December 2026 | Status: Active
 
-Related documents: [architecture.md](architecture.md) · [database-design.md](database-design.md) · [roadmap.md](roadmap.md)
+Related documents: [02-architecture.md](02-architecture.md) · [03-data-model-and-api.md](03-data-model-and-api.md) · [00-index-and-roadmap.md](00-index-and-roadmap.md)
 
-This document defines **what** TMP does: scope, roles, domain rules and functional requirements. How it is built is in [architecture.md](architecture.md).
+## Project charter
+
+**Vision.** Give software teams one place to define test cases, execute them, record outcomes and track defects, with a trustworthy history from planned test content to observed result.
+
+**Purpose.** Build a focused full-stack portfolio project that demonstrates product modeling, secure API design, relational data integrity, frontend workflows, automated testing and delivery practices.
+
+**Success criteria.**
+
+1. A user can manage a project testing cycle from case authoring through runs, results and defects.
+2. Every result remains traceable to the exact test-case version that was executed.
+3. Project data is isolated by backend-enforced membership and role permissions.
+4. A new developer can run the application using the repository README and local development dependencies.
+5. The documents listed in [00-index-and-roadmap.md](00-index-and-roadmap.md) describe the current product and its delivery state.
+
+**Stakeholders.** The author is product owner, developer and reviewer. QA practitioners and engineering teams are the intended users; engineers and recruiters are secondary readers of the portfolio.
+
+**Constraints.** Solo-developed, milestone-based portfolio project. The MVP favors a modular monolith and a local Docker-based development environment. It is not intended to replace a team's production test-management or defect-tracking controls without further operational and security work.
+
+## Product Requirements Document (PRD)
+
+This document defines **what** TMP does: scope, roles, domain rules and functional requirements. How it is built is in [02-architecture.md](02-architecture.md); the data model is in [03-data-model-and-api.md](03-data-model-and-api.md).
 
 ## 1. Product overview and scope
 
@@ -193,3 +213,17 @@ Evidence attachments (S3-compatible object storage behind a storage interface), 
 ### 5.2 v2.0 and AI integration
 
 The standalone AI Test Case Generator stays separate during the MVP. In v2.0 the backend calls it through a narrow interface: the tester submits a requirement, the generator returns suggested cases, the tester reviews and edits them, and only approved suggestions are saved as normal test cases (version 1). Generated output is never counted as verified coverage until a human approves it.
+
+## Glossary
+
+| Term              | Meaning                                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------- |
+| Project member    | User with an explicit membership and project role; system admins are treated as project admins by policy. |
+| Test case         | Stable identity for a test, independent of its editable content versions.                                 |
+| Test case version | Immutable snapshot of test content. A run case pins one version.                                          |
+| Test run          | A planned or active execution containing selected test cases.                                             |
+| Run case          | A test case's inclusion in one run, pinned to a test case version.                                        |
+| Result            | Append-only execution outcome (Passed, Failed or Blocked) recorded for a run case.                        |
+| Retest            | A new result for an existing run case; earlier outcomes remain in history.                                |
+| Defect event      | Immutable record of a meaningful defect change, such as a transition or assignment.                       |
+| RBAC              | Role-based access control; TMP applies system and project roles.                                          |

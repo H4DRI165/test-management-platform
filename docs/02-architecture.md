@@ -1,10 +1,10 @@
-# Test Management Platform (TMP) — Architecture
+# Architecture, Decisions and Security
 
-**Status:** ready for implementation · **Version:** 2.0
+Version 1.0 | 17 December 2026 | Status: Active
 
-Related documents: [requirements.md](requirements.md) · [database-design.md](database-design.md) · [roadmap.md](roadmap.md)
+Related documents: [01-charter-and-prd.md](01-charter-and-prd.md) · [03-data-model-and-api.md](03-data-model-and-api.md) · [00-index-and-roadmap.md](00-index-and-roadmap.md)
 
-This document defines **how** TMP is built: technology decisions, structure, authentication, API conventions, security, testing and deployment. Product rules live in [requirements.md](requirements.md) and the data model in [database-design.md](database-design.md). The endpoint reference is the generated OpenAPI documentation served at `/api/docs`; it is not duplicated here.
+This document defines **how** TMP is built: technology decisions, structure, authentication, API conventions, security, testing and deployment. Product rules live in [01-charter-and-prd.md](01-charter-and-prd.md) and the data model in [03-data-model-and-api.md](03-data-model-and-api.md). The endpoint reference is the generated OpenAPI documentation served at `/api/docs`; it is not duplicated here.
 
 ## 1. Decisions baseline
 
@@ -100,7 +100,7 @@ Example: a tester records a result.
 
 ### 3.3 Permission map
 
-One shared source of truth, unit-tested against the [permission matrix](requirements.md#22-project-permission-matrix).
+One shared source of truth, unit-tested against the [permission matrix](01-charter-and-prd.md#22-project-permission-matrix).
 
 ```ts
 // packages/shared/src/permissions.ts
@@ -321,7 +321,7 @@ Tests are written in the same milestone as the feature, never postponed.
 
 **Authorization**
 
-- A matrix-driven test iterates every protected endpoint × role (non-member, DEVELOPER, QA, ADMIN, system ADMIN) and compares the result with the [permission matrix](requirements.md#22-project-permission-matrix).
+- A matrix-driven test iterates every protected endpoint × role (non-member, DEVELOPER, QA, ADMIN, system ADMIN) and compares the result with the [permission matrix](01-charter-and-prd.md#22-project-permission-matrix).
 - A user cannot read or modify another project’s resource even with a valid resource ID.
 - Archived project rejects every write.
 - The last project ADMIN cannot be removed or demoted.
@@ -345,7 +345,7 @@ Tests are written in the same milestone as the feature, never postponed.
 
 **Dashboard**
 
-- Given a fixed dataset, every metric equals the hand-computed value from the [metrics definitions](requirements.md#34-metrics-definitions) (pass rate with and without Blocked, empty project returns —, archived cases excluded).
+- Given a fixed dataset, every metric equals the hand-computed value from the [metrics definitions](01-charter-and-prd.md#34-metrics-definitions) (pass rate with and without Blocked, empty project returns —, archived cases excluded).
 
 ### 8.4 End-to-end journeys
 
@@ -362,17 +362,17 @@ Tests are written in the same milestone as the feature, never postponed.
 
 ## 9. Non-functional requirements
 
-| Category            | Target                                                                                                     | How to verify                                                                                                     |
-| ------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Performance         | List endpoints p95 under 300 ms and dashboard p95 under 500 ms with 10,000 cases and 50,000 results        | `perf` seed (see [database-design.md](database-design.md#6-seed-data)) + autocannon or k6, plus `EXPLAIN ANALYZE` |
-| Scalability of data | All list endpoints paginated; every foreign key and every filtered or sorted column indexed                | Schema review, query plans                                                                                        |
-| Security            | No critical or high findings from `npm audit --omit=dev`; OWASP mapping complete                           | CI, manual review                                                                                                 |
-| Reliability         | History is never lost: results, versions and events are append-only; multi-record writes are transactional | Integration tests, trigger tests                                                                                  |
-| Availability        | Readiness endpoint reflects database health; graceful shutdown on SIGTERM                                  | Manual check, container restart test                                                                              |
-| Maintainability     | Controllers contain no business rules or Prisma calls; strict TypeScript; no lint warnings                 | ESLint rules, review                                                                                              |
-| Testability         | Critical logic covered as in 8.3                                                                           | CI coverage report                                                                                                |
-| Usability           | Loading, empty and error states on every screen; keyboard-reachable controls; labels on all inputs         | Component tests, manual pass, Lighthouse accessibility check                                                      |
-| Documentation       | Setup in under 10 minutes from a clean clone; OpenAPI always matches the code                              | Fresh-clone test, generated spec                                                                                  |
+| Category            | Target                                                                                                     | How to verify                                                                                                                 |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Performance         | List endpoints p95 under 300 ms and dashboard p95 under 500 ms with 10,000 cases and 50,000 results        | `perf` seed (see [03-data-model-and-api.md](03-data-model-and-api.md#6-seed-data)) + autocannon or k6, plus `EXPLAIN ANALYZE` |
+| Scalability of data | All list endpoints paginated; every foreign key and every filtered or sorted column indexed                | Schema review, query plans                                                                                                    |
+| Security            | No critical or high findings from `npm audit --omit=dev`; OWASP mapping complete                           | CI, manual review                                                                                                             |
+| Reliability         | History is never lost: results, versions and events are append-only; multi-record writes are transactional | Integration tests, trigger tests                                                                                              |
+| Availability        | Readiness endpoint reflects database health; graceful shutdown on SIGTERM                                  | Manual check, container restart test                                                                                          |
+| Maintainability     | Controllers contain no business rules or Prisma calls; strict TypeScript; no lint warnings                 | ESLint rules, review                                                                                                          |
+| Testability         | Critical logic covered as in 8.3                                                                           | CI coverage report                                                                                                            |
+| Usability           | Loading, empty and error states on every screen; keyboard-reachable controls; labels on all inputs         | Component tests, manual pass, Lighthouse accessibility check                                                                  |
+| Documentation       | Setup in under 10 minutes from a clean clone; OpenAPI always matches the code                              | Fresh-clone test, generated spec                                                                                              |
 
 ## 10. Deployment and DevOps
 
