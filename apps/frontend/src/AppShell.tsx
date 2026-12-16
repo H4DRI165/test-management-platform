@@ -5,6 +5,12 @@ import { useSession } from './lib/useSession';
 
 const NAV_BASE = 'flex items-center justify-between rounded-control px-3 py-2 text-sm font-medium';
 
+function navClass({ isActive }: { isActive: boolean }): string {
+  return `${NAV_BASE} ${
+    isActive ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white'
+  }`;
+}
+
 export function AppShell() {
   const session = useSession();
 
@@ -24,17 +30,7 @@ export function AppShell() {
         </div>
 
         <nav aria-label="Main" className="flex gap-1 md:flex-col">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `${NAV_BASE} ${
-                isActive
-                  ? 'bg-white/10 text-white'
-                  : 'text-white/70 hover:bg-white/5 hover:text-white'
-              }`
-            }
-          >
+          <NavLink to="/" end className={navClass}>
             Overview
           </NavLink>
           <span
@@ -45,6 +41,9 @@ export function AppShell() {
             Projects
             <span className="text-xs">Soon</span>
           </span>
+          <NavLink to="/profile" className={navClass}>
+            Profile
+          </NavLink>
         </nav>
 
         <div className="ml-auto flex items-center gap-3 text-sm md:ml-0 md:mt-auto md:flex-col md:items-stretch md:gap-1">

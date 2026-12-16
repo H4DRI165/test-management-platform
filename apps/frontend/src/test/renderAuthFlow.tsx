@@ -6,6 +6,7 @@ import { PublicOnly } from '../features/auth/components/PublicOnly';
 import { RequireAuth } from '../features/auth/components/RequireAuth';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
+import { ProfilePage } from '../features/profile/pages/ProfilePage';
 
 type Entries = ComponentProps<typeof MemoryRouter>['initialEntries'];
 
@@ -23,6 +24,7 @@ export function renderAuthFlow(initialEntries: Entries = ['/login']) {
         <Route element={<RequireAuth />}>
           <Route index element={<p>Home screen</p>} />
           <Route path="/projects" element={<p>Projects screen</p>} />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Routes>
     </MemoryRouter>,

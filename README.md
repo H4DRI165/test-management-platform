@@ -2,7 +2,7 @@
 
 A web application for managing the whole software testing cycle in one place: organise test cases, run them, record results, track defects and see progress on a dashboard.
 
-> **Status: in development.** Milestone 0 (foundation) is complete: the monorepo, shared package, API skeleton with health endpoints, database schema, frontend shell and CI are in place. Features land milestone by milestone, and sections marked _(planned)_ describe the target. See the [roadmap](docs/roadmap.md).
+> **Status: in development.** Milestones 0 (foundation) and 1 (authentication) are complete: the monorepo, shared package, API with registration, login, token rotation, profile, password change and admin user management, database schema, frontend auth screens and profile page, and CI are in place. Features land milestone by milestone, and sections marked _(planned)_ describe the target. See the [roadmap](docs/roadmap.md).
 
 <!-- TODO after the first CI run: add the CI badge, for example
 [![CI](https://github.com/<user>/test-management-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/<user>/test-management-platform/actions) -->
