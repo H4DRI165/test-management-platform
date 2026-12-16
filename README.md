@@ -2,7 +2,7 @@
 
 A web application for managing the whole software testing cycle in one place: organise test cases, run them, record results, track defects and see progress on a dashboard.
 
-> **Status: in development.** Milestones 0 (foundation) and 1 (authentication) are complete: the monorepo, shared package, API with registration, login, token rotation, profile, password change and admin user management, database schema, frontend auth screens and profile page, and CI are in place. Features land milestone by milestone, and sections marked _(planned)_ describe the target. See the [roadmap](docs/roadmap.md).
+> **Status: in development.** Milestones 0 (foundation) and 1 (authentication) are complete: the monorepo, shared package, API with registration, login, token rotation, profile, password change and admin user management, database schema, frontend auth screens and profile page, and CI are in place. Features land milestone by milestone, and sections marked _(planned)_ describe the target. See the [roadmap](docs/00-index-and-roadmap.md).
 
 <!-- TODO after the first CI run: add the CI badge, for example
 [![CI](https://github.com/<user>/test-management-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/<user>/test-management-platform/actions) -->
@@ -24,7 +24,7 @@ Test cases, results and bugs often live in spreadsheets, chat messages and separ
 - **Defect tracking:** defects linked to failed results, a defined status workflow, assignment, comments and full history.
 - **Dashboard and run reports:** pass rate, execution coverage, open defects by severity, with documented metric definitions.
 
-Planned for later releases: evidence attachments, CSV export, audit log, notifications and AI-assisted test case generation. See [requirements](docs/requirements.md#1-product-overview-and-scope).
+Planned for later releases: evidence attachments, CSV export, audit log, notifications and AI-assisted test case generation. See [requirements](docs/01-charter-and-prd.md#1-product-overview-and-scope).
 
 ## Tech stack
 
@@ -38,7 +38,7 @@ Planned for later releases: evidence attachments, CSV export, audit log, notific
 | Testing    | Vitest, Supertest, React Testing Library, Playwright                   |
 | DevOps     | Docker, GitHub Actions                                                 |
 
-Full decisions and reasons: [architecture](docs/architecture.md#1-decisions-baseline).
+Full decisions and reasons: [architecture](docs/02-architecture.md#1-decisions-baseline).
 
 ## Architecture at a glance
 
@@ -53,7 +53,7 @@ authenticate → project membership → permission check → validation → cont
 - **Monorepo** with npm workspaces and a shared package for schemas, enums and permissions.
 - **Same-origin deployment:** one container serves the API and the built frontend, so there is no CORS and the refresh cookie works.
 
-Details: [architecture](docs/architecture.md) and [database design](docs/database-design.md).
+Details: [architecture](docs/02-architecture.md) and [database design](docs/03-data-model-and-api.md).
 
 ## Key engineering decisions
 
@@ -62,9 +62,9 @@ Details: [architecture](docs/architecture.md) and [database design](docs/databas
 - Defect status changes follow an explicit transition table, with a guard against simultaneous changes.
 - Every project query is scoped by project, and non-members receive 404, which prevents cross-project access.
 - Authorization is defined once in a shared permission map and verified by a matrix-driven test suite.
-- The pass rate is Passed ÷ (Passed + Failed); Blocked is reported separately. See the [metric definitions](docs/requirements.md#34-metrics-definitions).
+- The pass rate is Passed ÷ (Passed + Failed); Blocked is reported separately. See the [metric definitions](docs/01-charter-and-prd.md#34-metrics-definitions).
 
-The full decision log is at the end of [architecture](docs/architecture.md#11-decision-log).
+The full decision log is at the end of [architecture](docs/02-architecture.md#11-decision-log).
 
 ## Getting started
 
@@ -97,7 +97,7 @@ Open http://localhost:5173. The Connection panel should show the API and the dat
 
 Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 10 characters) in `.env`, then run `npm run db:seed` to create the first system admin. The seed is idempotent: if the email already exists, that user is promoted to system admin and reactivated, and the password is not changed.
 
-Configuration variables are listed in [architecture](docs/architecture.md#103-configuration).
+Configuration variables are listed in [architecture](docs/02-architecture.md#103-configuration).
 
 ### Demo accounts _(planned)_
 
@@ -118,7 +118,7 @@ npm run lint
 npm run typecheck
 ```
 
-Integration tests run against a real PostgreSQL database. The test strategy and must-have scenarios are in [architecture](docs/architecture.md#8-testing-strategy). CI runs lint, type checks, tests, build and a dependency audit on every push.
+Integration tests run against a real PostgreSQL database. The test strategy and must-have scenarios are in [architecture](docs/02-architecture.md#8-testing-strategy). CI runs lint, type checks, tests, build and a dependency audit on every push.
 
 ## Project structure
 
@@ -137,10 +137,12 @@ test-management-platform/
 
 | Document                                   | What it covers                                                                                                |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| [Requirements](docs/requirements.md)       | Scope, roles and permissions, domain rules, functional requirements                                           |
-| [Architecture](docs/architecture.md)       | Technology decisions, structure, authentication, API conventions, security, testing, deployment, decision log |
-| [Database design](docs/database-design.md) | Relationships, Prisma schema, integrity rules, transactions, seed data                                        |
-| [Roadmap](docs/roadmap.md)                 | Milestones, definition of done, working agreement                                                             |
+| [Documentation index and roadmap](docs/00-index-and-roadmap.md) | Document index, milestone plan, progress and risks |
+| [Charter and PRD](docs/01-charter-and-prd.md) | Product scope, roles, domain rules and requirements |
+| [Architecture](docs/02-architecture.md) | Technical decisions, structure, security and deployment |
+| [Data model and API](docs/03-data-model-and-api.md) | Prisma model, integrity rules, transactions and seeds |
+| [Test plan](docs/04-test-plan.md) | Test levels, requirement traceability and critical scenarios |
+| [Engineering guide](docs/05-engineering-guide.md) | Workflow, conventions and definition of done |
 
 The API reference is generated from the code and served at `/api/docs`.
 
