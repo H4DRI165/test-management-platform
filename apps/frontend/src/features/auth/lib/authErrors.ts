@@ -1,6 +1,6 @@
 import { ApiError } from '../../../lib/apiClient';
 
-const CONNECTION = 'Cannot reach the server. Check your connection and try again.';
+export const CONNECTION = 'Cannot reach the server. Check your connection and try again.';
 const RATE_LIMITED = 'Too many attempts. Wait a few minutes and try again.';
 
 function codeOf(error: unknown): string | null {

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, type LoginInput } from '@tmp/shared';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation } from 'react-router';
 import { Alert } from '../../../components/ui/Alert';
@@ -9,6 +9,7 @@ import { TextField } from '../../../components/ui/TextField';
 import { signIn } from '../api/authApi';
 import { AuthCard } from '../components/AuthCard';
 import { signInErrorMessage } from '../lib/authErrors';
+import { resetPasswordChanged, wasPasswordChanged } from '../lib/passwordNotice';
 import { wasJustRegistered } from '../lib/redirect';
 
 const LINK = 'font-medium text-accent underline underline-offset-4';
@@ -16,6 +17,9 @@ const LINK = 'font-medium text-accent underline underline-offset-4';
 export function LoginPage() {
   const location = useLocation();
   const registered = wasJustRegistered(location.state);
+  // Read once, then forget: the notice must not come back on a later visit.
+  const [passwordChanged] = useState(wasPasswordChanged);
+  useEffect(() => resetPasswordChanged, []);
   const [formError, setFormError] = useState<string | null>(null);
 
   const {
@@ -53,6 +57,9 @@ export function LoginPage() {
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         {registered && !formError ? (
           <Alert variant="success">Account created. Sign in to continue.</Alert>
+        ) : null}
+        {passwordChanged && !formError ? (
+          <Alert variant="success">Password changed. Sign in again.</Alert>
         ) : null}
         {formError ? <Alert variant="error">{formError}</Alert> : null}
         <TextField

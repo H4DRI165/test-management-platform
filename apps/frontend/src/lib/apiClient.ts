@@ -46,6 +46,11 @@ function parseSessionUser(value: unknown): SessionUser | null {
   return null;
 }
 
+/** Reads `{ user }` from the `data` of a profile response. */
+export function parseUserPayload(data: unknown): SessionUser | null {
+  return isRecord(data) ? parseSessionUser(data.user) : null;
+}
+
 /** Reads `{ user, accessToken }` from the `data` of a login or refresh response. */
 export function parseAuthPayload(data: unknown): { user: SessionUser; accessToken: string } | null {
   if (!isRecord(data)) return null;
