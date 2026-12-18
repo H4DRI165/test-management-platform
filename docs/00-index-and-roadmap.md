@@ -74,7 +74,7 @@ Estimates assume about 10–12 hours per week. They are planning ranges, not com
 
 | ID  | Sub-phase                                                    | Difficulty | Status      | Done when                                                                                     |
 | --- | ------------------------------------------------------------ | ---------- | ----------- | --------------------------------------------------------------------------------------------- |
-| 2.1 | Define project and membership schema/migrations              | Medium     | Not started | Project ownership, unique membership and role constraints are migrated and documented.        |
+| 2.1 | Define project and membership schema/migrations              | Medium     | Done        | Project ownership, unique membership and role constraints are migrated and documented.        |
 | 2.2 | Add project create/list/read/update/archive services and API | Medium     | Not started | Creator becomes ADMIN; lists are scoped; archived-project writes are rejected.                |
 | 2.3 | Add membership management and last-admin protection          | Hard       | Not started | Add/change/remove member operations work and the last ADMIN cannot be removed or demoted.     |
 | 2.4 | Add project context and membership authorization middleware  | Hard       | Not started | Requests resolve a project membership before accessing project resources.                     |
